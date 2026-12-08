@@ -1,0 +1,149 @@
+<p align="center">
+  <img src="icon.svg" alt="CoinCounter Logo" width="21%">
+</p>
+
+# CoinCounter on StartOS
+
+> Everything not listed in this document should behave the same as upstream
+> CoinCounter. If a feature, setting, or behavior is not mentioned here,
+> the upstream documentation is accurate and fully applicable — see the
+> Documentation section of `instructions.md` for links.
+
+CoinCounter records how much bitcoin sits in each of your wallets, adds it up and values it in fiat, with watch-only wallets synced from an Electrum server. Upstream: [stupleb/coincounter](https://github.com/stupleb/coincounter).
+
+---
+
+## Table of Contents
+
+- [Image and Container Runtime](#image-and-container-runtime)
+- [Volume and Data Layout](#volume-and-data-layout)
+- [File Models](#file-models)
+- [Dependencies](#dependencies)
+- [Network Access and Interfaces](#network-access-and-interfaces)
+- [Installation and First-Run Flow](#installation-and-first-run-flow)
+- [Actions](#actions)
+- [Tasks](#tasks)
+- [Health Checks](#health-checks)
+- [Backups and Restore](#backups-and-restore)
+- [Limitations and Differences](#limitations-and-differences)
+- [Quick Reference for AI Consumers](#quick-reference-for-ai-consumers)
+
+---
+
+## Image and Container Runtime
+
+The package runs upstream's own image, `ghcr.io/stupleb/coincounter`, unmodified: one Node process serving the web app and its API on port 4311, as the image's `node` user.
+
+| Subcontainer  | Runs                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------- |
+| `coincounter` | the `chown` oneshot (as root), then the `primary` daemon through the image's entrypoint |
+
+The image sets `HOST=::`, `DATA_DIR=/data` and `NODE_ENV=production`. The package adds `PORT=4311`, and `ELECTRUM_SERVER` when Fulcrum or Electrs is chosen (see [Dependencies](#dependencies)).
+
+## Volume and Data Layout
+
+All of CoinCounter's data is on the `main` volume; the `startos` volume holds the package's own state.
+
+| Volume    | Mount point            | Holds                                                                                        |
+| --------- | ---------------------- | -------------------------------------------------------------------------------------------- |
+| `main`    | `/data`                | `coincounter.db` (SQLite, with its `-wal` and `-shm` files) and `password`, the sign-in hash |
+| `startos` | (package runtime only) | `store.json`                                                                                 |
+
+The `chown` oneshot gives `/data` to `node` on every start, so files restored or written as root stay readable.
+
+## File Models
+
+Two files are read by the package; neither is a config file of the app's that the package writes.
+
+- **`store.json`** (`startos` volume): `electrum`, one of `own`, `fulcrum` or `electrs`. Absent means `own`. Only Select Electrum Server writes it. A hand edit survives and restarts the service with the new choice.
+- **`password`** (`main` volume): CoinCounter's own file, the scrypt hash its `password` command writes. The package only reads it, to decide whether to raise the Set Password task. Never write it by hand: Set Password applies a password through the app.
+
+## Dependencies
+
+CoinCounter has two optional dependencies, of which at most one is active: the Electrum server chosen in Select Electrum Server.
+
+| Dependency | Becomes required when | Health checks it waits on  |
+| ---------- | --------------------- | -------------------------- |
+| Fulcrum    | `fulcrum` is chosen   | `primary`, `sync-progress` |
+| Electrs    | `electrs` is chosen   | `electrs`, `sync`          |
+
+The package reads the chosen server's plaintext Electrum port on the internal bridge and passes it as `ELECTRUM_SERVER`. CoinCounter's Settings then show that server read-only. While the chosen package is not installed, no address is passed, and StartOS shows the missing dependency. With `own`, there is no dependency and the app uses the server entered in its Settings, over TCP or TLS.
+
+## Network Access and Interfaces
+
+One HTTP interface, behind StartOS's TLS proxy.
+
+| Interface | Id   | Type | Internal port |
+| --------- | ---- | ---- | ------------- |
+| Web UI    | `ui` | ui   | 4311          |
+
+The proxy's `X-Forwarded-Proto: https` makes the session cookie Secure. The app refuses writes whose `Origin` names another host, so no allowed-hosts setting is needed.
+
+CoinCounter starts outbound connections of its own: price requests to Kraken, Coinbase, Bitstamp, Bitfinex, bitFlyer, Coincheck, bitbank, Independent Reserve and BTC Markets, and the ECB's reference rates, while fiat values are on; and the Electrum server, while a watch-only wallet exists.
+
+## Installation and First-Run Flow
+
+CoinCounter has no setup wizard and no default password: until a password is set, nobody can sign in, and the login page tells the user to run Set Password. Install raises Set Password as a critical task.
+
+## Actions
+
+| Action                 | Id                       | Status | Notes                                                                                                                                                                                                              |
+| ---------------------- | ------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Set Password           | `set-password`           | any    | Generates a 32-character password, applies it with the app's `password` command in a temporary subcontainer as `node`, and shows it once. Signs out every session. Safe to repeat: each run replaces the password. |
+| Select Electrum Server | `select-electrum-server` | any    | Stores the choice in `store.json`, which restarts the service. Choosing Fulcrum or Electrs makes it a dependency; choosing Settings removes it.                                                                    |
+
+## Tasks
+
+One task.
+
+| Task         | Severity | Raised when                                      | Cleared by         |
+| ------------ | -------- | ------------------------------------------------ | ------------------ |
+| Set Password | critical | `/data/password` is absent or empty, on any init | running the action |
+
+## Health Checks
+
+| Check         | Id        | Fails when                                                                                            |
+| ------------- | --------- | ----------------------------------------------------------------------------------------------------- |
+| Web Interface | `primary` | port 4311 isn't listening: the server hasn't started, or exited (the reason is in the service's logs) |
+
+A failing Electrum connection doesn't affect health: the app shows it on each watch-only wallet and in Settings.
+
+## Backups and Restore
+
+Both volumes are copied whole. StartOS stops the service first, and SQLite recovers its write-ahead log on the next start as it would after a power cut, so no dump is taken. A restore brings back the wallets, the kept price history, the password and the Electrum choice.
+
+## Limitations and Differences
+
+- A Fulcrum or Electrs on this server is reached over plain TCP on the internal bridge; certificate pinning applies only to servers entered in Settings.
+- Price requests can't go through Tor.
+- The web app is in English and Spanish only.
+
+---
+
+## Quick Reference for AI Consumers
+
+```yaml
+package_id: coincounter
+image: ghcr.io/stupleb/coincounter
+architectures: [x86_64, aarch64]
+subcontainers: [coincounter]
+volumes:
+  main: /data
+  startos: (package runtime only)
+file_models:
+  - store.json
+  - password
+startos_managed_env_vars:
+  - PORT
+  - ELECTRUM_SERVER
+dependencies: [fulcrum, electrs]
+interfaces:
+  ui: { type: ui, port: 4311 }
+actions:
+  - set-password
+  - select-electrum-server
+tasks:
+  - { action: set-password, severity: critical }
+health_checks:
+  - primary
+```
