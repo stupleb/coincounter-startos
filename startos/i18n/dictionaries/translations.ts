@@ -24,6 +24,8 @@ export default {
     19: 'Nodo Lightning',
     20: '- LND en este servidor: CoinCounter lo lee a través de StartOS con el macaroon de solo lectura de LND. Instala LND primero.\n- Configurado en los Ajustes de CoinCounter: el nodo que indiques allí, por ejemplo uno que tengas en otro sitio, o ninguno.',
     21: 'LND en este servidor',
+    22: 'Configurar SMTP',
+    23: 'Elige el servidor de correo con el que CoinCounter envía las notificaciones por correo. Mientras haya uno configurado aquí, los Ajustes de CoinCounter lo muestran y no lo pueden cambiar. Con "Disabled", el servidor de correo se indica en los Ajustes de CoinCounter.',
   },
   de_DE: {
     0: 'Weboberfläche',
@@ -48,6 +50,8 @@ export default {
     19: 'Lightning-Node',
     20: '- LND auf diesem Server: CoinCounter liest ihn über StartOS mit dem Read-only-Macaroon von LND. Installiere zuerst LND.\n- In den Einstellungen von CoinCounter festgelegt: der Node, den du dort einträgst, etwa einen, den du anderswo betreibst, oder keiner.',
     21: 'LND auf diesem Server',
+    22: 'SMTP konfigurieren',
+    23: 'Wähle den Mailserver, über den CoinCounter E-Mail-Benachrichtigungen versendet. Solange hier einer festgelegt ist, zeigen die Einstellungen von CoinCounter ihn an und können ihn nicht ändern. Mit "Disabled" gibst du stattdessen in den Einstellungen von CoinCounter einen Mailserver ein.',
   },
   pl_PL: {
     0: 'Interfejs webowy',
@@ -72,6 +76,8 @@ export default {
     19: 'Węzeł Lightning',
     20: '- LND na tym serwerze: CoinCounter odczytuje go przez StartOS za pomocą makaronu tylko do odczytu LND. Najpierw zainstaluj LND.\n- Ustawiony w Ustawieniach CoinCounter: węzeł, który tam wpiszesz, na przykład działający gdzie indziej, albo żaden.',
     21: 'LND na tym serwerze',
+    22: 'Konfiguruj SMTP',
+    23: 'Wybierz serwer poczty, przez który CoinCounter wysyła powiadomienia e-mail. Dopóki jest on ustawiony tutaj, Ustawienia CoinCounter go pokazują i nie mogą go zmienić. Przy "Disabled" serwer poczty podajesz zamiast tego w Ustawieniach CoinCounter.',
   },
   fr_FR: {
     0: 'Interface web',
@@ -96,5 +102,7 @@ export default {
     19: 'Nœud Lightning',
     20: "- LND sur ce serveur : CoinCounter le lit via StartOS avec le macaroon en lecture seule de LND. Installez d'abord LND.\n- Défini dans les Réglages de CoinCounter : le nœud que vous y saisissez, par exemple un nœud que vous faites tourner ailleurs, ou aucun.",
     21: 'LND sur ce serveur',
+    22: 'Configurer SMTP',
+    23: "Choisissez le serveur de messagerie par lequel CoinCounter envoie les notifications par e-mail. Tant qu'il est défini ici, les Réglages de CoinCounter l'affichent sans pouvoir le modifier. Avec « Disabled », vous saisissez plutôt un serveur de messagerie dans les Réglages de CoinCounter.",
   },
 } satisfies Record<string, LangDict>
