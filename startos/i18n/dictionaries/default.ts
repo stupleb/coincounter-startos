@@ -23,6 +23,13 @@ const dict = {
   'Fulcrum on this server': 14,
   'Electrs on this server': 15,
   "Set in CoinCounter's Settings": 16,
+
+  // actions/selectLightningNode.ts
+  'Select Lightning Node': 17,
+  'Choose the Lightning node that a wallet in CoinCounter can follow': 18,
+  'Lightning Node': 19,
+  "- LND on this server: CoinCounter reads it through StartOS with LND's read-only macaroon. Install LND first.\n- Set in CoinCounter's Settings: the node you enter there, such as one you run elsewhere, or none.": 20,
+  'LND on this server': 21,
 } as const
 
 /**

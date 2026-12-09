@@ -6,5 +6,7 @@ export const storeJson = FileHelper.json(
   z.looseObject({
     // 'own' is the server entered in CoinCounter's own Settings.
     electrum: z.enum(['own', 'fulcrum', 'electrs']).catch('own'),
+    // 'own' is the node entered in CoinCounter's own Settings, or none.
+    lightning: z.enum(['own', 'lnd']).catch('own'),
   }),
 )
