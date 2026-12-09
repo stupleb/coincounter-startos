@@ -22,7 +22,7 @@ export const selectLightningNode = sdk.Action.withInput(
     lightning: Value.select({
       name: i18n('Lightning Node'),
       description: i18n(
-        "- LND on this server: CoinCounter reads it through StartOS with LND's read-only macaroon. Install LND first.\n- Set in CoinCounter's Settings: the node you enter there, such as one you run elsewhere, or none.",
+        "- LND on this server: CoinCounter reads it through StartOS with LND's read-only macaroon. Install LND and set up its wallet first.\n- Set in CoinCounter's Settings: the node you enter there, such as one you run elsewhere, or none.",
       ),
       values: {
         lnd: i18n('LND on this server'),

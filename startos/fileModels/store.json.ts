@@ -9,5 +9,6 @@ export const storeJson = FileHelper.json(
     // 'own' is the node entered in CoinCounter's own Settings, or none.
     lightning: z.enum(['own', 'lnd']).catch('own'),
     smtp: smtpShape,
+    logLevel: z.enum(['info', 'debug']).catch('info'),
   }),
 )

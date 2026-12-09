@@ -18,5 +18,4 @@ docker buildx imagetools inspect ghcr.io/stupleb/coincounter:X.Y.Z
 
 ## Applying the bump
 
-1. Set `dockerTag` to `ghcr.io/stupleb/coincounter:X.Y.Z@sha256:<digest>`, where the digest is the top-level `Digest` that `imagetools inspect` prints: the index of both architectures.
-2. Set `version` in `startos/versions/current.ts` to `X.Y.Z:0`.
+Set `dockerTag` to `ghcr.io/stupleb/coincounter:X.Y.Z@sha256:<digest>`, where the digest is the top-level `Digest` that `imagetools inspect` prints: the index of both architectures.
