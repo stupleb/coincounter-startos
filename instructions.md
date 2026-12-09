@@ -9,7 +9,7 @@
 
 1. Run **Set Password** and copy the password it shows.
 2. Open the **Web Interface** and sign in with it.
-3. Add your wallets: by hand, with a balance on a date, watch-only from a public key, or following your LND node.
+3. Add your wallets: by hand, with a balance on a date, watch-only from a descriptor or public key, or following your LND node.
 
 ## Using CoinCounter
 
