@@ -28,10 +28,20 @@ const dict = {
   'Select Lightning Node': 17,
   'Choose the Lightning node that a wallet in CoinCounter can follow': 18,
   'Lightning Node': 19,
-  "- LND on this server: CoinCounter reads it through StartOS with LND's read-only macaroon. Install LND first.\n- Set in CoinCounter's Settings: the node you enter there, such as one you run elsewhere, or none.": 20,
+  "- LND on this server: CoinCounter reads it through StartOS with LND's read-only macaroon. Install LND and set up its wallet first.\n- Set in CoinCounter's Settings: the node you enter there, such as one you run elsewhere, or none.": 20,
   'LND on this server': 21,
+
+  // actions/manageSmtp.ts
   'Configure SMTP': 22,
   "Choose the mail server CoinCounter sends email notifications through. While one is set here, CoinCounter's Settings show it and can't change it. With \"Disabled\", you enter a mail server in CoinCounter's Settings instead.": 23,
+
+  // actions/setLogLevel.ts
+  'Set Log Level': 24,
+  'Choose how much CoinCounter writes to its logs': 25,
+  'Log Level': 26,
+  '- Normal: each sync with the Electrum server and the LND node, each notification, and every problem.\n- Debug: also every request to them and to CoinCounter itself. Use it while troubleshooting, then switch back.': 27,
+  Normal: 28,
+  Debug: 29,
 } as const
 
 /**

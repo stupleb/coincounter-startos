@@ -29,6 +29,7 @@ export const manageSmtp = sdk.Action.withInput(
     storeJson.update(effects, (current) => ({
       electrum: 'own',
       lightning: 'own',
+      logLevel: 'info',
       ...current,
       smtp: input.smtp,
     })),

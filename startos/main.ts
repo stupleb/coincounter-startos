@@ -2,7 +2,14 @@ import { T } from '@start9labs/start-sdk'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
-import { electrumBridge, lndBridge, lndMount, uiPort } from './utils'
+import {
+  electrumBridge,
+  lndBridge,
+  lndMount,
+  lndPublished,
+  mountLnd,
+  uiPort,
+} from './utils'
 
 export const main = sdk.setupMain(async ({ effects }) => {
   const electrum = await storeJson.read((s) => s.electrum).const(effects)
@@ -10,10 +17,19 @@ export const main = sdk.setupMain(async ({ effects }) => {
     electrum && electrum !== 'own'
       ? await electrumBridge(effects, electrum)
       : null
-  const lnd =
+  const bridge =
     (await storeJson.read((s) => s.lightning).const(effects)) === 'lnd'
       ? await lndBridge(effects)
       : null
+  const lnd = bridge && (await lndPublished(effects)) ? bridge : null
+
+  if (bridge && !lnd) {
+    console.warn(
+      "LND has not published its read-only credentials yet: set up LND's wallet, then restart CoinCounter.",
+    )
+  }
+
+  const logLevel = await storeJson.read((s) => s.logLevel).const(effects)
   const choice = await storeJson.read((s) => s.smtp).const(effects)
   let smtp: T.SmtpValue | null = null
 
@@ -43,15 +59,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
   const subcontainer = sdk.SubContainer.of(
     effects,
     { imageId: 'main' },
-    lnd
-      ? mounts.mountDependency({
-          dependencyId: 'lnd',
-          volumeId: 'public',
-          subpath: 'readonly',
-          mountpoint: lndMount,
-          readonly: true,
-        })
-      : mounts,
+    lnd ? mountLnd(mounts) : mounts,
     'coincounter',
   )
 
@@ -67,6 +75,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
         command: sdk.useEntrypoint(),
         env: {
           PORT: String(uiPort),
+          LOG_LEVEL: logLevel ?? 'info',
           ...(server && { ELECTRUM_SERVER: server }),
           ...(lnd && {
             LND_REST_SERVER: lnd,

@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '0.2.1:0',
+  version: '0.2.2:0',
   releaseNotes: {
     en_US:
-      "A watch-only wallet can be added from its receiving and change descriptors pasted together, as some wallets show them, and a descriptor's checksum is checked.",
+      'Notifications from your LND node report payments and channel openings and closings. Adds the Set Log Level action, a prompt to reload after an update, and security fixes to sign-in and saved connections.',
     es_ES:
-      'Un monedero de solo lectura se puede añadir pegando juntos sus descriptores de recepción y de cambio, como los muestran algunos monederos, y se comprueba la suma de verificación de cada descriptor.',
+      'Las notificaciones de tu nodo LND informan de pagos y de aperturas y cierres de canales. Añade la acción Elegir nivel de registro, un aviso para recargar tras una actualización y correcciones de seguridad en el inicio de sesión y las conexiones guardadas.',
     de_DE:
-      'Eine Watch-only-Wallet lässt sich mit ihren Empfangs- und Wechselgeld-Deskriptoren zusammen hinzufügen, wie manche Wallets sie anzeigen, und die Prüfsumme eines Deskriptors wird geprüft.',
+      'Benachrichtigungen deines LND-Nodes melden Zahlungen sowie das Öffnen und Schließen von Kanälen. Neu sind die Aktion Log-Stufe festlegen, ein Hinweis zum Neuladen nach einem Update und Sicherheitskorrekturen bei der Anmeldung und gespeicherten Verbindungen.',
     pl_PL:
-      'Portfel tylko do odczytu można dodać, wklejając razem jego deskryptory odbioru i reszty, tak jak pokazują je niektóre portfele, a suma kontrolna deskryptora jest sprawdzana.',
+      'Powiadomienia z węzła LND informują o płatnościach oraz otwarciach i zamknięciach kanałów. Dodaje akcję Ustaw poziom logowania, prośbę o przeładowanie po aktualizacji oraz poprawki bezpieczeństwa logowania i zapisanych połączeń.',
     fr_FR:
-      'Un portefeuille en lecture seule peut être ajouté en collant ensemble ses descripteurs de réception et de monnaie, comme certains portefeuilles les affichent, et la somme de contrôle d’un descripteur est vérifiée.',
+      'Les notifications de votre nœud LND signalent les paiements ainsi que les ouvertures et fermetures de canaux. Ajoute l’action Définir le niveau de journalisation, une invitation à recharger après une mise à jour et des correctifs de sécurité pour la connexion et les connexions enregistrées.',
   },
   migrations: {
     up: async ({ effects }) => {},
