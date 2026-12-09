@@ -1,6 +1,6 @@
 import { T } from '@start9labs/start-sdk'
 import { storeJson } from './fileModels/store.json'
-import { electrumDescription } from './manifest/i18n'
+import { electrumDescription, lndDescription } from './manifest/i18n'
 import { sdk } from './sdk'
 import { ElectrumServer } from './utils'
 
@@ -33,6 +33,21 @@ const electrs = sdk.Dependency.optional('electrs', {
   enabled: chosen('electrs'),
 })
 
+const lnd = sdk.Dependency.optional('lnd', {
+  description: lndDescription,
+  metadata: {
+    title: 'LND',
+    icon: 'https://raw.githubusercontent.com/Start9Labs/lnd-startos/2b7ea4b472388db7452e61fbc1dfab4af17168b1/icon.svg',
+  },
+  // The first release with the read-only tier on its public volume.
+  versionRange: '>=0.21.6-beta:2',
+  kind: 'running',
+  healthChecks: ['lnd', 'sync-progress'],
+  enabled: async ({ effects }) =>
+    (await storeJson.read((s) => s.lightning).const(effects)) === 'lnd',
+})
+
 export const dependencies = sdk.Dependencies.of()
   .addDependency(fulcrum)
   .addDependency(electrs)
+  .addDependency(lnd)

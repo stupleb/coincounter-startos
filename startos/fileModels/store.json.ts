@@ -1,4 +1,4 @@
-import { FileHelper, z } from '@start9labs/start-sdk'
+import { FileHelper, smtpShape, z } from '@start9labs/start-sdk'
 import { sdk } from '../sdk'
 
 export const storeJson = FileHelper.json(
@@ -6,5 +6,8 @@ export const storeJson = FileHelper.json(
   z.looseObject({
     // 'own' is the server entered in CoinCounter's own Settings.
     electrum: z.enum(['own', 'fulcrum', 'electrs']).catch('own'),
+    // 'own' is the node entered in CoinCounter's own Settings, or none.
+    lightning: z.enum(['own', 'lnd']).catch('own'),
+    smtp: smtpShape,
   }),
 )

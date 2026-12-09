@@ -9,7 +9,7 @@
 
 1. Run **Set Password** and copy the password it shows.
 2. Open the **Web Interface** and sign in with it.
-3. Add your wallets: by hand, with a balance on a date, or watch-only from a public key.
+3. Add your wallets: by hand, with a balance on a date, watch-only from a public key, or following your LND node.
 
 ## Using CoinCounter
 
@@ -20,10 +20,31 @@ A watch-only wallet reads its transactions from an Electrum server.
 - **Fulcrum or Electrs on this server:** install it and let it finish syncing, then run **Select Electrum Server** and choose it. CoinCounter's **Settings** then show that server and can't change it.
 - **A server you run elsewhere:** in **Select Electrum Server**, choose **Set in CoinCounter's Settings**, then enter it under **Settings → Electrum server** and click **Check and save**.
 
+### Your LND node
+
+A wallet can follow your LND node: the bitcoin in its on-chain wallet and its side of every channel, including channels still opening or closing. CoinCounter uses LND's read-only macaroon, so it can't spend or change anything on the node.
+
+- **LND on this server:** run **Select Lightning Node** and choose **LND on this server**.
+- **A node you run elsewhere:** in **Select Lightning Node**, choose **Set in CoinCounter's Settings**, then enter the node's REST address, its read-only macaroon and the contents of its `tls.cert` under **Settings → LND node** and click **Check and save**. CoinCounter only talks to a node that presents that certificate. To change the node later, click **Remove** and enter it again.
+
+Then add a wallet, or edit one you keep by hand, set its **Type** to **Lightning wallet** and turn on **Balance from your LND node**. A wallet kept by hand keeps its history so far. From then on CoinCounter records the node's balance each day.
+
+### Notifications
+
+The bell at the top of CoinCounter lists what has happened, newest first. CoinCounter can also send you a message when a watch-only wallet receives or sends bitcoin (once when it's seen, again when it confirms), when your LND node's balance changes, or when a wallet hasn't synced for 10 minutes.
+
+Set it up under **Settings → Notifications**, by email, ntfy or Telegram, and click **Check and save**: CoinCounter sends a test message and saves the channel only if it arrives. For email, run **Configure SMTP** first and choose this server's SMTP settings (set under **System > SMTP**) or your own mail server. With **Disabled**, you enter a mail server in **Settings → Notifications** instead. To stop messages about one wallet, edit it and turn off **Send notifications about this wallet**.
+
+### Signing out
+
+To have browsers sign out after a time without activity, choose how long under **Settings → Sign-in → Sign out after inactivity**.
+
 ### Actions
 
 - **Set Password:** makes a new password and signs out every browser. Run it again whenever you lose the password.
 - **Select Electrum Server:** chooses the server watch-only wallets read from.
+- **Select Lightning Node:** chooses the LND node a wallet can follow.
+- **Configure SMTP:** chooses the mail server email notifications are sent through.
 
 ### Prices and your IP address
 

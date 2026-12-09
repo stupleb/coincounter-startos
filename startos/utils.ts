@@ -3,7 +3,7 @@ import { sdk } from './sdk'
 
 export const uiPort = 4311
 
-// Literals, as neither package is an npm dependency: recheck them when either changes its interfaces.
+// Literals, as none of these packages is an npm dependency: recheck them when one changes its interfaces.
 const ELECTRUM_SERVERS = {
   fulcrum: { packageId: 'fulcrum', hostId: 'main' },
   electrs: { packageId: 'electrs', hostId: 'electrum' },
@@ -18,5 +18,17 @@ export const electrumBridge = (effects: T.Effects, server: ElectrumServer) =>
       ...ELECTRUM_SERVERS[server],
       internalPort: 50001,
       ssl: false,
+    })
+    .const()
+
+export const lndMount = '/mnt/lnd'
+
+// LND's REST port on the bridge, or null while it is not installed.
+export const lndBridge = (effects: T.Effects) =>
+  sdk.host
+    .getBridgeAddress(effects, {
+      packageId: 'lnd',
+      hostId: 'control',
+      internalPort: 8080,
     })
     .const()
