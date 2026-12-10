@@ -38,42 +38,49 @@ The package runs upstream's own image, `ghcr.io/stupleb/coincounter`, unmodified
 | ------------- | --------------------------------------------------------------------------------------- |
 | `coincounter` | the `chown` oneshot (as root), then the `primary` daemon through the image's entrypoint |
 
-The package adds `PORT=4311`; `LOG_LEVEL`, from Set Log Level; `ELECTRUM_SERVER` when Fulcrum or Electrs is chosen; `LND_REST_SERVER`, `LND_MACAROON_FILE` and `LND_TLS_CERT_FILE` when LND is chosen and has published its read-only credentials (see [Dependencies](#dependencies)); and `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` for the mail server chosen in Configure SMTP, either the server's own SMTP settings (**System > SMTP**, with an optional custom From address) or a server entered in the action. A change to the server's SMTP settings restarts the service while they're chosen.
+The package adds `PORT=4311`; `LOG_LEVEL`, from Set Log Level; `ELECTRUM_SERVER` when Fulcrum or Electrs is chosen; `LND_REST_SERVER`, `LND_MACAROON_FILE` and `LND_TLS_CERT_FILE` when LND is chosen and has published its read-only credentials (see [Dependencies](#dependencies)); `MEMPOOL_URLS` and `TOR_SOCKS_SERVER` (see [Dependencies](#dependencies)); and `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` for the mail server chosen in Configure SMTP, either the server's own SMTP settings (**System > SMTP**, with an optional custom From address) or a server entered in the action. A change to the server's SMTP settings restarts the service while they're chosen.
 
 ## Volume and Data Layout
 
 All of CoinCounter's data is on the `main` volume; the `startos` volume holds the package's own state.
 
-| Volume                                   | Mount point                                              | Holds                                                                                        |
-| ---------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `main`                                   | `/data`                                                  | `coincounter.db` (SQLite, with its `-wal` and `-shm` files) and `password`, the sign-in hash |
-| `startos`                                | (package runtime only)                                   | `store.json`                                                                                 |
-| LND's `public`, its `readonly` directory | `/mnt/lnd`, read-only, while LND is chosen and installed | `readonly.macaroon` and LND's `tls.cert`                                                     |
+| Volume                                   | Mount point                                              | Holds                                                                                                     |
+| ---------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `main`                                   | `/data`                                                  | `coincounter.db` (SQLite, with its `-wal` and `-shm` files), `password`, the sign-in hash, and `tor.json` |
+| `startos`                                | (package runtime only)                                   | `store.json`                                                                                              |
+| LND's `public`, its `readonly` directory | `/mnt/lnd`, read-only, while LND is chosen and installed | `readonly.macaroon` and LND's `tls.cert`                                                                  |
 
 The `chown` oneshot gives `/data` to `node` on every start, so files restored or written as root stay readable.
 
 ## File Models
 
-Two files are read by the package; neither is a config file of the app's that the package writes.
+Three files are read by the package; none is a config file of the app's that the package writes.
 
 - **`store.json`** (`startos` volume): `electrum`, one of `own`, `fulcrum` or `electrs`, written by Select Electrum Server; `lightning`, `own` or `lnd`, written by Select Lightning Node; `smtp`, the SDK's SMTP selection (`disabled`, `system` or `custom`), written by Configure SMTP; and `logLevel`, `info` or `debug`, written by Set Log Level. An absent key means `own`, `disabled` or `info`. A hand edit survives and restarts the service with the new choice.
 - **`password`** (`main` volume): CoinCounter's own file, the scrypt hash its `password` command writes. The package only reads it, to decide whether to raise the Set Password task. Never write it by hand: Set Password applies a password through the app.
+- **`tor.json`** (`main` volume): CoinCounter's own file, `{"onionRelays": true}` while its Nostr channel has a relay at a `.onion` address, rewritten at each start and whenever the channel is saved or removed. The package only reads it, to decide whether Tor is a dependency.
 
 Every start passes the environment variables again from `store.json`. `ELECTRUM_SERVER`, the `LND_*` variables and the `SMTP_*` variables take the place of the server, node and mail server entered in the app's Settings without overwriting them, so choosing **Set in CoinCounter's Settings** or **Disabled** again brings back what was entered there.
 
 ## Dependencies
 
-CoinCounter has three optional dependencies: the Electrum server chosen in Select Electrum Server, at most one of Fulcrum and Electrs, and LND, chosen in Select Lightning Node.
+CoinCounter has five optional dependencies: the Electrum server chosen in Select Electrum Server, at most one of Fulcrum and Electrs; LND, chosen in Select Lightning Node; Mempool, while it is installed; and Tor, while a Nostr relay needs it.
 
 | Dependency | Becomes required when   | Health checks it waits on  |
 | ---------- | ----------------------- | -------------------------- |
 | Fulcrum    | `electrum` is `fulcrum` | `primary`, `sync-progress` |
 | Electrs    | `electrum` is `electrs` | `electrs`, `sync`          |
 | LND        | `lightning` is `lnd`    | `lnd`, `sync-progress`     |
+| Mempool    | it is installed         | none: it needn't run       |
+| Tor        | `tor.json` says so      | `tor`                      |
 
 The package reads the chosen server's plaintext Electrum port on the internal bridge and passes it as `ELECTRUM_SERVER`. CoinCounter's Settings then show that server read-only. While the chosen package is not installed, no address is passed, and StartOS shows the missing dependency. With `own`, there is no dependency and the app uses the server entered in its Settings, over TCP or TLS.
 
 For LND, the package mounts the `readonly` directory of LND's `public` volume at `/mnt/lnd`, read-only: LND's read-only macaroon and its TLS certificate, which LND rewrites on each start. It passes LND's REST port on the bridge as `LND_REST_SERVER`, with `LND_MACAROON_FILE` and `LND_TLS_CERT_FILE` naming the two files. StartOS's proxy serves that port with a certificate from the server's root CA, which the exported `tls.cert` carries after LND's own certificate. CoinCounter reads both files on every request, sends the macaroon only over a connection whose certificate chains to one in the file, and shows the node read-only in its Settings. While LND is not installed, there is no mount and no variables, and StartOS shows the missing dependency. LND publishes the `readonly` directory once its wallet is set up; until then the package checks for it on each start, passes nothing, and logs that LND's wallet must be set up first, so CoinCounter starts without the node. Restart CoinCounter once LND's wallet is set up. The dependency requires an LND release that publishes the read-only tier.
+
+While Mempool is installed, the package passes the addresses of its web interface that a browser can reach as `MEMPOOL_URLS`, and a change to them restarts CoinCounter. The dependency asks only that Mempool is installed, so a stopped Mempool raises no warning. The browser links each transaction id on a watch-only wallet's page to the address on its own host, so lookups stay on this server; CoinCounter itself never connects to Mempool. Without Mempool, `MEMPOOL_URLS` is `[]` and the ids are plain text.
+
+While Tor is installed, the package passes its SOCKS proxy on the bridge as `TOR_SOCKS_SERVER`, which CoinCounter uses only for Nostr relays at `.onion` addresses; every other connection goes direct. Tor becomes a dependency only while `tor.json` says a relay needs it. Saving a `.onion` relay without Tor installed is refused in the app with a message to install and start Tor; installing it restarts CoinCounter with `TOR_SOCKS_SERVER` set.
 
 ## Network Access and Interfaces
 
@@ -85,7 +92,7 @@ One HTTP interface, behind StartOS's TLS proxy.
 
 The proxy's `X-Forwarded-Proto: https` makes the session cookie Secure. The app refuses writes whose `Origin` names another host, so no allowed-hosts setting is needed.
 
-CoinCounter starts outbound connections of its own: price requests to Kraken, Coinbase, Bitstamp, Bitfinex, bitFlyer, Coincheck, bitbank, Independent Reserve and BTC Markets, and the ECB's reference rates, while fiat values are on; the Electrum server, while a watch-only wallet exists; the LND node, while a wallet follows it; and the mail server, ntfy server or Telegram's Bot API, for each notification channel saved in its Settings.
+CoinCounter starts outbound connections of its own: price requests to Kraken, Coinbase, Bitstamp, Bitfinex, bitFlyer, Coincheck, bitbank, Independent Reserve and BTC Markets, and the ECB's reference rates, while fiat values are on; the Electrum server, while a watch-only wallet exists; the LND node, while a wallet follows it; and the mail server, ntfy server, Telegram's Bot API or Nostr relays, `.onion` ones through Tor, for each notification channel saved in its Settings.
 
 ## Installation and First-Run Flow
 
@@ -127,6 +134,8 @@ The logs carry a line, `<area>: <what happened>`, for each sync with the Electru
 
 Both volumes are copied whole. StartOS stops the service first, and SQLite recovers its write-ahead log on the next start as it would after a power cut, so no dump is taken. A restore brings back the wallets, the kept price history, the activity stream, the notification channels, the password, and the Electrum, Lightning and SMTP choices.
 
+A backup is as sensitive as the service: its public keys and descriptors reveal the watched wallets' whole history, though they can't spend, and it holds the notification channels' secrets (the mail password, the ntfy and Telegram tokens, the Nostr sender key) and an LND macaroon entered in Settings.
+
 ## Limitations and Differences
 
 What works differently on StartOS, or not at all.
@@ -150,6 +159,7 @@ volumes:
 file_models:
   - store.json
   - password
+  - tor.json
 startos_managed_env_vars:
   - PORT
   - LOG_LEVEL
@@ -163,7 +173,9 @@ startos_managed_env_vars:
   - SMTP_USER
   - SMTP_PASSWORD
   - SMTP_FROM
-dependencies: [fulcrum, electrs, lnd]
+  - MEMPOOL_URLS
+  - TOR_SOCKS_SERVER
+dependencies: [fulcrum, electrs, lnd, mempool, tor]
 interfaces:
   ui: { type: ui, port: 4311 }
 actions:

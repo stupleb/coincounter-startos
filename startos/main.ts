@@ -7,7 +7,9 @@ import {
   lndBridge,
   lndMount,
   lndPublished,
+  mempoolUrls,
   mountLnd,
+  torBridge,
   uiPort,
 } from './utils'
 
@@ -29,6 +31,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
     )
   }
 
+  const mempool = (await mempoolUrls(effects)) ?? []
+  const socks = await torBridge(effects)
   const logLevel = await storeJson.read((s) => s.logLevel).const(effects)
   const choice = await storeJson.read((s) => s.smtp).const(effects)
   let smtp: T.SmtpValue | null = null
@@ -77,6 +81,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
           PORT: String(uiPort),
           LOG_LEVEL: logLevel ?? 'info',
           ...(server && { ELECTRUM_SERVER: server }),
+          MEMPOOL_URLS: JSON.stringify(mempool),
+          ...(socks && { TOR_SOCKS_SERVER: socks }),
           ...(lnd && {
             LND_REST_SERVER: lnd,
             LND_MACAROON_FILE: `${lndMount}/readonly.macaroon`,
