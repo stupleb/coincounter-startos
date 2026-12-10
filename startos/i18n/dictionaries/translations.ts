@@ -86,7 +86,7 @@ export default {
     17: 'Wybierz węzeł Lightning',
     18: 'Wybierz węzeł Lightning, za którym może podążać portfel w CoinCounter',
     19: 'Węzeł Lightning',
-    20: '- LND na tym serwerze: CoinCounter odczytuje go przez StartOS za pomocą makaronu tylko do odczytu LND. Najpierw zainstaluj LND i skonfiguruj jego portfel.\n- Ustawiony w Ustawieniach CoinCounter: węzeł, który tam wpiszesz, na przykład działający gdzie indziej, albo żaden.',
+    20: '- LND na tym serwerze: CoinCounter odczytuje go przez StartOS za pomocą macaroona tylko do odczytu LND. Najpierw zainstaluj LND i skonfiguruj jego portfel.\n- Ustawiony w Ustawieniach CoinCounter: węzeł, który tam wpiszesz, na przykład działający gdzie indziej, albo żaden.',
     21: 'LND na tym serwerze',
     22: 'Konfiguruj SMTP',
     23: 'Wybierz serwer poczty, przez który CoinCounter wysyła powiadomienia e-mail. Dopóki jest on ustawiony tutaj, Ustawienia CoinCounter go pokazują i nie mogą go zmienić. Przy "Disabled" serwer poczty podajesz zamiast tego w Ustawieniach CoinCounter.',

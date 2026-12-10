@@ -30,7 +30,7 @@ Then add a wallet, or edit one you keep by hand, set its **Type** to **Lightning
 
 ### Notifications
 
-The bell at the top of CoinCounter lists what has happened, newest first. CoinCounter can also send you a message when a watch-only wallet receives or sends bitcoin (once when it's seen, again when it confirms), when your LND node receives or sends bitcoin, on-chain or over Lightning, or opens or closes a channel, or when a wallet hasn't synced for 10 minutes.
+The bell at the top of CoinCounter lists what has happened, newest first. CoinCounter can also send you a message when a watch-only wallet receives or sends bitcoin (once when it's seen, again when it confirms), when your LND node receives or sends bitcoin, on-chain or over Lightning, or opens or closes a channel, or when a wallet hasn't synced for 10 minutes. A channel can also send **A summary each Monday** or **A summary on the 1st of each month**: the total at the end of the week or month, and how much it changed.
 
 Set it up under **Settings → Notifications**, by email, ntfy or Telegram, and click **Check and save**: CoinCounter sends a test message and saves the channel only if it arrives. For email, choose a mail server with **Configure SMTP**: this server's SMTP settings (set under **System > SMTP**) or your own. Or leave it **Disabled** and enter a mail server in **Settings → Notifications**. To stop messages about one wallet, edit it and turn off **Send notifications about this wallet**.
 
@@ -48,4 +48,4 @@ To have browsers sign out after a time without activity, choose how long under *
 
 ### Connections CoinCounter makes and your IP address
 
-CoinCounter connects out on its own: to exchanges for bitcoin prices while **Show the value in fiat currencies** is on in **Settings**, to the ntfy server, Telegram or a mail server entered in **Settings → Notifications** when it sends a notification, and to an Electrum server or LND node entered in **Settings**. If you publish CoinCounter through a tunnel to keep your home IP private, send its outbound traffic through that tunnel too, or those servers see your home IP. If you use the tunnel for another reason, there's nothing to change.
+CoinCounter connects out on its own: to exchanges for bitcoin prices and to the European Central Bank for exchange rates while **Show the value in fiat currencies** is on in **Settings**, to the ntfy server, Telegram or a mail server entered in **Settings → Notifications** when it sends a notification, and to an Electrum server or LND node entered in **Settings**. If you publish CoinCounter through a tunnel to keep your home IP private, send its outbound traffic through that tunnel too, or those servers see your home IP. If you use the tunnel for another reason, there's nothing to change.
