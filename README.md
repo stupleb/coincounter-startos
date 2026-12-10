@@ -134,7 +134,6 @@ What works differently on StartOS, or not at all.
 1. A Fulcrum or Electrs on this server is reached over plain TCP on the internal bridge; certificate pinning applies only to servers entered in Settings.
 2. A wallet can follow LND only, not Core Lightning or Eclair.
 3. Price requests can't go through Tor.
-4. The web app is in English and Spanish only.
 
 ---
 

@@ -38,7 +38,7 @@ export const lndDescription = {
   de_DE:
     'Liefert die Salden, denen eine Wallet folgen kann, gelesen mit seinem Read-only-Macaroon',
   pl_PL:
-    'Udostępnia salda, za którymi może podążać portfel, odczytywane jego makaronem tylko do odczytu',
+    'Udostępnia salda, za którymi może podążać portfel, odczytywane jego macaroonem tylko do odczytu',
   fr_FR:
     'Fournit les soldes que peut suivre un portefeuille, lus avec son macaroon en lecture seule',
 }
