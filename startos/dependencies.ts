@@ -1,8 +1,14 @@
 import { T } from '@start9labs/start-sdk'
 import { storeJson } from './fileModels/store.json'
-import { electrumDescription, lndDescription } from './manifest/i18n'
+import { torJson } from './fileModels/tor.json'
+import {
+  electrumDescription,
+  lndDescription,
+  mempoolDescription,
+  torDescription,
+} from './manifest/i18n'
 import { sdk } from './sdk'
-import { ElectrumServer } from './utils'
+import { ElectrumServer, mempoolUrls } from './utils'
 
 const chosen =
   (server: ElectrumServer) =>
@@ -47,7 +53,34 @@ const lnd = sdk.Dependency.optional('lnd', {
     (await storeJson.read((s) => s.lightning).const(effects)) === 'lnd',
 })
 
+const mempool = sdk.Dependency.optional('mempool', {
+  description: mempoolDescription,
+  metadata: {
+    title: 'Mempool',
+    icon: 'https://raw.githubusercontent.com/Start9Labs/mempool-startos/aa0dae1c29af0cabce054236c337fc5eebd0c549/icon.svg',
+  },
+  versionRange: '>=3.2.1:9',
+  kind: 'exists',
+  enabled: async ({ effects }) => !!(await mempoolUrls(effects)),
+})
+
+const tor = sdk.Dependency.optional('tor', {
+  description: torDescription,
+  metadata: {
+    title: 'Tor',
+    icon: 'https://raw.githubusercontent.com/Start9Labs/tor-startos/7480342fa8ecfb150e1d24547917047e85242c2a/icon.svg',
+  },
+  // The first release with the SOCKS proxy on the bridge.
+  versionRange: '>=0.4.9.11:2',
+  kind: 'running',
+  healthChecks: ['tor'],
+  enabled: async ({ effects }) =>
+    !!(await torJson.read((t) => t.onionRelays).const(effects)),
+})
+
 export const dependencies = sdk.Dependencies.of()
   .addDependency(fulcrum)
   .addDependency(electrs)
   .addDependency(lnd)
+  .addDependency(mempool)
+  .addDependency(tor)

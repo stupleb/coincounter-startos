@@ -42,3 +42,23 @@ export const lndDescription = {
   fr_FR:
     'Fournit les soldes que peut suivre un portefeuille, lus avec son macaroon en lecture seule',
 }
+
+export const mempoolDescription = {
+  en_US: 'Opens the transactions of watch-only wallets in your own explorer',
+  es_ES:
+    'Abre las transacciones de los monederos de solo lectura en tu propio explorador',
+  de_DE:
+    'Öffnet die Transaktionen von Watch-only-Wallets in deinem eigenen Explorer',
+  pl_PL:
+    'Otwiera transakcje portfeli tylko do odczytu w twoim własnym eksploratorze',
+  fr_FR:
+    'Ouvre les transactions des portefeuilles en lecture seule dans votre propre explorateur',
+}
+
+export const torDescription = {
+  en_US: 'Carries Nostr notifications to .onion relays',
+  es_ES: 'Lleva las notificaciones de Nostr a los relés .onion',
+  de_DE: 'Bringt Nostr-Benachrichtigungen zu .onion-Relays',
+  pl_PL: 'Dostarcza powiadomienia Nostr do przekaźników .onion',
+  fr_FR: 'Achemine les notifications Nostr vers les relais .onion',
+}

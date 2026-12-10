@@ -55,3 +55,26 @@ export const lndBridge = (effects: T.Effects) =>
       internalPort: 8080,
     })
     .const()
+
+// The addresses of Mempool's web interface a browser can reach, or null while Mempool is not installed.
+export const mempoolUrls = (effects: T.Effects) =>
+  sdk.host
+    .get(
+      effects,
+      { packageId: 'mempool', hostId: 'main' },
+      (host) =>
+        host?.bindings[8080]?.interfaces[
+          'webui'
+        ]?.addressInfo.nonLocal.format() ?? null,
+    )
+    .const()
+
+// Tor's SOCKS proxy on the bridge, or null while Tor is not installed.
+export const torBridge = (effects: T.Effects) =>
+  sdk.host
+    .getBridgeAddress(effects, {
+      packageId: 'tor',
+      hostId: 'socks',
+      internalPort: 9050,
+    })
+    .const()
