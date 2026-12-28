@@ -1,18 +1,14 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '0.4.1:0',
+  version: '0.4.2:0',
   releaseNotes: {
-    en_US:
-      'Hide private details hides addresses, transaction IDs, labels and notes as well as amounts.',
-    es_ES:
-      'Ocultar datos privados oculta las direcciones, los identificadores de transacción, las etiquetas y las notas además de las cantidades.',
-    de_DE:
-      'Private Angaben ausblenden verbirgt neben den Beträgen auch Adressen, Transaktions-IDs, Labels und Notizen.',
-    pl_PL:
-      'Ukryj dane prywatne ukrywa oprócz kwot także adresy, identyfikatory transakcji, etykiety i notatki.',
+    en_US: 'Watch-only wallets can follow a single address.',
+    es_ES: 'Los monederos de solo lectura pueden seguir una sola dirección.',
+    de_DE: 'Watch-only-Wallets können eine einzelne Adresse beobachten.',
+    pl_PL: 'Portfele tylko do odczytu mogą obserwować pojedynczy adres.',
     fr_FR:
-      'Masquer les informations privées masque, en plus des montants, les adresses, les identifiants de transaction, les étiquettes et les notes.',
+      'Les portefeuilles en lecture seule peuvent suivre une seule adresse.',
   },
   migrations: {
     up: async ({ effects }) => {},
