@@ -134,7 +134,7 @@ The logs carry a line, `<area>: <what happened>`, for each sync with the Electru
 
 Both volumes are copied whole. StartOS stops the service first, and SQLite recovers its write-ahead log on the next start as it would after a power cut, so no dump is taken. A restore brings back the wallets, the kept price history, the activity stream, the notification channels, the password, and the Electrum, Lightning and SMTP choices.
 
-A backup is as sensitive as the service: its public keys and descriptors reveal the watched wallets' whole history, though they can't spend, and it holds the notification channels' secrets (the mail password, the ntfy and Telegram tokens, the Nostr sender key) and an LND macaroon entered in Settings.
+A backup is as sensitive as the service: its public keys, descriptors and addresses reveal the watched wallets' whole history, though they can't spend, and it holds the notification channels' secrets (the mail password, the ntfy and Telegram tokens, the Nostr sender key) and an LND macaroon entered in Settings.
 
 ## Limitations and Differences
 
