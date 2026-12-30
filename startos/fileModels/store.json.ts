@@ -10,5 +10,6 @@ export const storeJson = FileHelper.json(
     lightning: z.enum(['own', 'lnd']).catch('own'),
     smtp: smtpShape,
     logLevel: z.enum(['info', 'debug']).catch('info'),
+    explorer: z.enum(['mempool', 'start9-bitcoin-ui', 'none']).catch('none'),
   }),
 )

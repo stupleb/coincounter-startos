@@ -19,7 +19,7 @@ A watch-only wallet reads its transactions from an Electrum server.
 - **Fulcrum or Electrs on this server:** install it and let it finish syncing, then run **Select Electrum Server** and choose it. CoinCounter's **Settings** then show that server and can't change it.
 - **A server you run elsewhere:** in **Select Electrum Server**, choose **Set in CoinCounter's Settings**, then enter it under **Settings → Electrum server** and click **Check and save**.
 
-With Mempool installed on this server, each transaction id on a watch-only wallet's page opens in it.
+To have the transaction ids and the address on a watch-only wallet's page open in Mempool or Start9 Bitcoin UI on this server, install it and run **Select Block Explorer**. Mempool opens an address once an indexer is chosen in its **Select Indexer** action. Start9 Bitcoin UI needs version 1.1.0 or newer. It opens a transaction when Bitcoin keeps its transaction index, which Fulcrum turns on, and an address once its **Enable Address Lookup** action has been run.
 
 ### Your LND node
 
@@ -47,6 +47,7 @@ To have browsers sign out after a time without activity, choose how long under *
 - **Set Password:** makes a new password and signs out every browser. Run it again whenever you lose the password.
 - **Select Electrum Server:** chooses the server watch-only wallets read from.
 - **Select Lightning Node:** chooses the LND node a wallet can follow.
+- **Select Block Explorer:** chooses where transaction ids and addresses open: Mempool or Start9 Bitcoin UI, or **None** to turn the links off.
 - **Configure SMTP:** chooses the mail server email notifications are sent through.
 - **Set Log Level:** choose **Debug** while you troubleshoot a sync, a connection or a notification, and the service's logs show every request; switch back to **Normal** afterwards.
 

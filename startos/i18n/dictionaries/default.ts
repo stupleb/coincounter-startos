@@ -42,6 +42,18 @@ const dict = {
   '- Normal: each sync with the Electrum server and the LND node, each notification, and every problem.\n- Debug: also every request to them and to CoinCounter itself. Use it while troubleshooting, then switch back.': 27,
   Normal: 28,
   Debug: 29,
+
+  // actions/selectBlockExplorer.ts
+  'Select Block Explorer': 30,
+  'Choose where the transaction ids and addresses of watch-only wallets open': 31,
+  'Block Explorer': 32,
+  "- Mempool on this server: a transaction opens in Mempool, and an address once an indexer is chosen in Mempool's Select Indexer action.\n- Start9 Bitcoin UI 1.1.0 or newer on this server: a transaction opens there when Bitcoin keeps its transaction index, which Fulcrum turns on, and an address once Bitcoin UI's Enable Address Lookup action has been run.\n- None: nothing links.\nInstall the one you choose first.": 33,
+  'Mempool on this server': 34,
+  'Start9 Bitcoin UI on this server': 35,
+  None: 36,
+
+  // versions/current.ts
+  'Choose Mempool here to keep your transaction links': 37,
 } as const
 
 /**

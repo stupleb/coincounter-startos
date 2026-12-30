@@ -1,4 +1,4 @@
-import { T } from '@start9labs/start-sdk'
+import { ExtendedVersion, T, VersionRange } from '@start9labs/start-sdk'
 import { sdk } from './sdk'
 
 export const uiPort = 4311
@@ -56,18 +56,61 @@ export const lndBridge = (effects: T.Effects) =>
     })
     .const()
 
-// The addresses of Mempool's web interface a browser can reach, or null while Mempool is not installed.
-export const mempoolUrls = (effects: T.Effects) =>
-  sdk.host
+export const EXPLORERS = {
+  mempool: {
+    packageId: 'mempool',
+    hostId: 'main',
+    interfaceId: 'webui',
+    internalPort: 8080,
+    versionRange: '>=3.2.1:9',
+    env: 'MEMPOOL_URLS',
+  },
+  'start9-bitcoin-ui': {
+    packageId: 'start9-bitcoin-ui',
+    hostId: 'ui',
+    interfaceId: 'ui',
+    internalPort: 8080,
+    // The first release that opens a transaction or address from a link.
+    versionRange: '>=1.1.0:0',
+    env: 'BITCOIN_UI_URLS',
+  },
+} as const
+
+export type Explorer = keyof typeof EXPLORERS
+
+export const explorerTask = 'choose-explorer'
+
+// The addresses of the explorer's web interface a browser can reach, or null while it is not installed or older than the dependency asks.
+export const explorerUrls = async (effects: T.Effects, explorer: Explorer) => {
+  const { packageId, hostId, interfaceId, internalPort, versionRange } =
+    EXPLORERS[explorer]
+  const opensLinks = await sdk
+    .getServiceManifest(
+      effects,
+      packageId,
+      (manifest) =>
+        !!manifest &&
+        VersionRange.parse(versionRange).satisfiedByRelease(
+          [manifest.version, ...manifest.satisfies].map((version) =>
+            ExtendedVersion.parse(version),
+          ),
+        ),
+    )
+    .const()
+
+  if (!opensLinks) return null
+
+  return sdk.host
     .get(
       effects,
-      { packageId: 'mempool', hostId: 'main' },
+      { packageId, hostId },
       (host) =>
-        host?.bindings[8080]?.interfaces[
-          'webui'
+        host?.bindings[internalPort]?.interfaces[
+          interfaceId
         ]?.addressInfo.nonLocal.format() ?? null,
     )
     .const()
+}
 
 // Tor's SOCKS proxy on the bridge, or null while Tor is not installed.
 export const torBridge = (effects: T.Effects) =>

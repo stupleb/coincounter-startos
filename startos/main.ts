@@ -7,7 +7,8 @@ import {
   lndBridge,
   lndMount,
   lndPublished,
-  mempoolUrls,
+  EXPLORERS,
+  explorerUrls,
   mountLnd,
   torBridge,
   uiPort,
@@ -31,7 +32,9 @@ export const main = sdk.setupMain(async ({ effects }) => {
     )
   }
 
-  const mempool = (await mempoolUrls(effects)) ?? []
+  const explorer = await storeJson.read((s) => s.explorer).const(effects)
+  const chosen = explorer === 'none' ? null : explorer
+  const explorerAt = chosen && (await explorerUrls(effects, chosen))
   const socks = await torBridge(effects)
   const logLevel = await storeJson.read((s) => s.logLevel).const(effects)
   const choice = await storeJson.read((s) => s.smtp).const(effects)
@@ -81,7 +84,9 @@ export const main = sdk.setupMain(async ({ effects }) => {
           PORT: String(uiPort),
           LOG_LEVEL: logLevel ?? 'info',
           ...(server && { ELECTRUM_SERVER: server }),
-          MEMPOOL_URLS: JSON.stringify(mempool),
+          ...(explorerAt && {
+            [EXPLORERS[chosen].env]: JSON.stringify(explorerAt),
+          }),
           ...(socks && { TOR_SOCKS_SERVER: socks }),
           ...(lnd && {
             LND_REST_SERVER: lnd,

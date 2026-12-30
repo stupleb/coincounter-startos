@@ -30,6 +30,7 @@ export const manageSmtp = sdk.Action.withInput(
       electrum: 'own',
       lightning: 'own',
       logLevel: 'info',
+      explorer: 'none',
       ...current,
       smtp: input.smtp,
     })),
