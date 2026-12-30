@@ -4,16 +4,21 @@ import { torJson } from './fileModels/tor.json'
 import {
   electrumDescription,
   lndDescription,
-  mempoolDescription,
+  explorerDescription,
   torDescription,
 } from './manifest/i18n'
 import { sdk } from './sdk'
-import { ElectrumServer, mempoolUrls } from './utils'
+import { ElectrumServer, Explorer, EXPLORERS } from './utils'
 
 const chosen =
   (server: ElectrumServer) =>
   async ({ effects }: { effects: T.Effects }) =>
     (await storeJson.read((s) => s.electrum).const(effects)) === server
+
+const explorer =
+  (chosen: Explorer) =>
+  async ({ effects }: { effects: T.Effects }) =>
+    (await storeJson.read((s) => s.explorer).const(effects)) === chosen
 
 const fulcrum = sdk.Dependency.optional('fulcrum', {
   description: electrumDescription,
@@ -54,14 +59,25 @@ const lnd = sdk.Dependency.optional('lnd', {
 })
 
 const mempool = sdk.Dependency.optional('mempool', {
-  description: mempoolDescription,
+  description: explorerDescription,
   metadata: {
     title: 'Mempool',
     icon: 'https://raw.githubusercontent.com/Start9Labs/mempool-startos/aa0dae1c29af0cabce054236c337fc5eebd0c549/icon.svg',
   },
-  versionRange: '>=3.2.1:9',
+  versionRange: EXPLORERS.mempool.versionRange,
   kind: 'exists',
-  enabled: async ({ effects }) => !!(await mempoolUrls(effects)),
+  enabled: explorer('mempool'),
+})
+
+const bitcoinUi = sdk.Dependency.optional('start9-bitcoin-ui', {
+  description: explorerDescription,
+  metadata: {
+    title: 'Start9 Bitcoin UI',
+    icon: 'https://raw.githubusercontent.com/Start9Labs/start9-bitcoin-ui-startos/ecd15fcbe522a2658c2f67e03cca29c44ffdd0e8/icon.svg',
+  },
+  versionRange: EXPLORERS['start9-bitcoin-ui'].versionRange,
+  kind: 'exists',
+  enabled: explorer('start9-bitcoin-ui'),
 })
 
 const tor = sdk.Dependency.optional('tor', {
@@ -83,4 +99,5 @@ export const dependencies = sdk.Dependencies.of()
   .addDependency(electrs)
   .addDependency(lnd)
   .addDependency(mempool)
+  .addDependency(bitcoinUi)
   .addDependency(tor)

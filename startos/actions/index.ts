@@ -1,4 +1,5 @@
 import { sdk } from '../sdk'
+import { selectBlockExplorer } from './selectBlockExplorer'
 import { selectElectrumServer } from './selectElectrumServer'
 import { manageSmtp } from './manageSmtp'
 import { selectLightningNode } from './selectLightningNode'
@@ -9,5 +10,6 @@ export const actions = sdk.Actions.of()
   .addAction(setPassword)
   .addAction(selectElectrumServer)
   .addAction(selectLightningNode)
+  .addAction(selectBlockExplorer)
   .addAction(manageSmtp)
   .addAction(setLogLevel)

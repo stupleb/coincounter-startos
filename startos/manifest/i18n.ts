@@ -43,16 +43,14 @@ export const lndDescription = {
     'Fournit les soldes que peut suivre un portefeuille, lus avec son macaroon en lecture seule',
 }
 
-export const mempoolDescription = {
-  en_US: 'Opens the transactions of watch-only wallets in your own explorer',
+export const explorerDescription = {
+  en_US: 'Opens the transactions and addresses of watch-only wallets',
   es_ES:
-    'Abre las transacciones de los monederos de solo lectura en tu propio explorador',
-  de_DE:
-    'Öffnet die Transaktionen von Watch-only-Wallets in deinem eigenen Explorer',
-  pl_PL:
-    'Otwiera transakcje portfeli tylko do odczytu w twoim własnym eksploratorze',
+    'Abre las transacciones y direcciones de los monederos de solo lectura',
+  de_DE: 'Öffnet die Transaktionen und Adressen von Watch-only-Wallets',
+  pl_PL: 'Otwiera transakcje i adresy portfeli tylko do odczytu',
   fr_FR:
-    'Ouvre les transactions des portefeuilles en lecture seule dans votre propre explorateur',
+    'Ouvre les transactions et les adresses des portefeuilles en lecture seule',
 }
 
 export const torDescription = {
