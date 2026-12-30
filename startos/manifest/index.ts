@@ -15,7 +15,7 @@ export const manifest = setupManifest({
     main: {
       source: {
         dockerTag:
-          'ghcr.io/stupleb/coincounter:0.4.2@sha256:4506d14199bcc947cbe010d7cc278a052bb3782a6727ca342ac74662218673d0',
+          'ghcr.io/stupleb/coincounter:0.4.3@sha256:22933a9398c26a4b07bd51580841a36fa02d7a163f746db3744440fa69a8ca3b',
       },
       arch: ['x86_64', 'aarch64'],
     },
